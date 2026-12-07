@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.db
+*.db-*
+backend/storage/
+
+# Node
+node_modules/
+.next/
+frontend/test-results/
+frontend/playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+
+# Env
+.env
+.env.local

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .grp { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+      .node { fill: #ecfdf5; stroke: #0f766e; stroke-width: 1.5; }
+      .gate { fill: #fffbeb; stroke: #d97706; stroke-width: 1.5; }
+      .ho { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.5; }
+      .t { fill: #0f172a; font-weight: 600; }
+      .s { fill: #64748b; font-size: 11.5px; }
+      .h { fill: #0f172a; font-weight: 700; font-size: 14px; }
+      .l { stroke: #475569; stroke-width: 1.4; fill: none; marker-end: url(#a); }
+      .d { stroke: #94a3b8; stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="1100" height="700" fill="#ffffff"/>
+  <text x="24" y="34" class="h" font-size="18">SupportPilot architecture</text>
+
+  <!-- Frontend -->
+  <rect x="24" y="60" width="230" height="250" rx="10" class="grp"/>
+  <text x="40" y="84" class="h">Next.js 15 (web)</text>
+  <rect x="40" y="98" width="198" height="56" rx="8" class="box"/>
+  <text x="52" y="120" class="t">Store + chat widget</text>
+  <text x="52" y="138" class="s">SSE stream, steps, citations, 👍👎</text>
+  <rect x="40" y="164" width="198" height="56" rx="8" class="box"/>
+  <text x="52" y="186" class="t">Admin dashboard</text>
+  <text x="52" y="204" class="s">inbox · approvals · articles · analytics</text>
+  <rect x="40" y="230" width="198" height="64" rx="8" class="box"/>
+  <text x="52" y="252" class="t">Auth.js + /api/backend proxy</text>
+  <text x="52" y="270" class="s">JWT kept server-side,</text>
+  <text x="52" y="285" class="s">forwarded as Bearer</text>
+
+  <!-- API -->
+  <rect x="290" y="60" width="210" height="250" rx="10" class="grp"/>
+  <text x="306" y="84" class="h">FastAPI (api)</text>
+  <text x="306" y="108" class="s">POST /api/chat → SSE</text>
+  <text x="306" y="126" class="s">GET/POST /api/conversations/…</text>
+  <text x="306" y="144" class="s">POST /api/actions/{id}/decision</text>
+  <text x="306" y="162" class="s">POST /api/articles → re-index job</text>
+  <text x="306" y="180" class="s">GET /api/analytics · /health</text>
+  <rect x="306" y="196" width="178" height="98" rx="8" class="box"/>
+  <text x="318" y="218" class="t">Guards in code</text>
+  <text x="318" y="236" class="s">roles (customer / admin)</text>
+  <text x="318" y="252" class="s">Redis rate limit · length limit</text>
+  <text x="318" y="268" class="s">customer_id from session only</text>
+  <text x="318" y="284" class="s">actions execute after approval</text>
+
+  <path d="M254,160 L288,160" class="l"/>
+
+  <!-- Graph -->
+  <rect x="536" y="60" width="540" height="390" rx="10" class="grp"/>
+  <text x="552" y="84" class="h">LangGraph agent (checkpointed per conversation)</text>
+
+  <rect x="552" y="100" width="110" height="44" rx="8" class="node"/>
+  <text x="566" y="127" class="t">load_context</text>
+  <rect x="690" y="100" width="110" height="44" rx="8" class="node"/>
+  <text x="718" y="121" class="t">router</text>
+  <text x="702" y="137" class="s">intent·sentiment</text>
+  <path d="M662,122 L688,122" class="l"/>
+
+  <rect x="840" y="96" width="110" height="36" rx="8" class="node"/>
+  <text x="858" y="119" class="t">knowledge</text>
+  <rect x="840" y="140" width="110" height="36" rx="8" class="node"/>
+  <text x="868" y="163" class="t">orders</text>
+  <rect x="840" y="184" width="110" height="36" rx="8" class="node"/>
+  <text x="868" y="207" class="t">billing</text>
+  <rect x="966" y="140" width="96" height="36" rx="8" class="box"/>
+  <text x="982" y="163" class="t">fallback</text>
+  <path d="M800,116 L838,113" class="l"/>
+  <path d="M800,124 L838,157" class="l"/>
+  <path d="M800,132 L838,200" class="l"/>
+  <path d="M800,110 C880,70 990,80 1012,138" class="l"/>
+
+  <rect x="840" y="250" width="110" height="44" rx="8" class="gate"/>
+  <text x="872" y="271" class="t">critic</text>
+  <text x="852" y="287" class="s">rules + LLM judge</text>
+  <path d="M895,220 L895,248" class="l"/>
+  <path d="M1012,176 L1012,272 L952,272" class="l"/>
+  <path d="M840,262 C800,240 800,215 838,205" class="d"/>
+  <text x="726" y="246" class="s">revise once</text>
+
+  <rect x="552" y="330" width="140" height="44" rx="8" class="gate"/>
+  <text x="566" y="351" class="t">request_approval</text>
+  <text x="566" y="367" class="s">→ await_approval ⏸</text>
+  <rect x="712" y="330" width="120" height="44" rx="8" class="node"/>
+  <text x="728" y="357" class="t">auto_approve</text>
+  <rect x="852" y="330" width="96" height="44" rx="8" class="ho"/>
+  <text x="872" y="357" class="t">handoff</text>
+  <rect x="966" y="330" width="96" height="44" rx="8" class="node"/>
+  <text x="980" y="357" class="t">responder</text>
+  <path d="M870,294 L640,328" class="l"/>
+  <path d="M880,294 L780,328" class="l"/>
+  <path d="M900,294 L900,328" class="l"/>
+  <path d="M920,294 L1000,328" class="l"/>
+  <path d="M745,144 L745,170 L822,170 L822,318 L874,318 L874,328" class="d"/>
+  <text x="560" y="420" class="s">⏸ interrupt(): refunds over $50 and cancelling shipped orders wait for</text>
+  <text x="560" y="436" class="s">an admin decision; POST /decision resumes the graph → responder.</text>
+  <text x="552" y="176" class="s">router → handoff (dashed)</text>
+  <text x="552" y="192" class="s">when angry, unclear,</text>
+  <text x="552" y="208" class="s">asks for a person,</text>
+  <text x="552" y="224" class="s">or fails twice</text>
+
+  <path d="M500,150 L534,150" class="l"/>
+
+  <!-- Tools -->
+  <rect x="290" y="350" width="210" height="190" rx="10" class="grp"/>
+  <text x="306" y="374" class="h">store-tools MCP server</text>
+  <text x="306" y="396" class="s">search_help_center · get_order</text>
+  <text x="306" y="412" class="s">list_customer_orders · track_shipment</text>
+  <text x="306" y="428" class="s">check_refund_eligibility</text>
+  <text x="306" y="444" class="s">create_refund_request (PENDING)</text>
+  <text x="306" y="460" class="s">cancel_order (PENDING) · create_ticket</text>
+  <text x="306" y="482" class="s">ownership checked in every tool;</text>
+  <text x="306" y="498" class="s">also usable from Claude Desktop / Cursor</text>
+  <text x="306" y="520" class="s">(Streamable HTTP or stdio)</text>
+  <path d="M536,392 L504,392" class="l"/>
+  <text x="552" y="396" class="s">specialists call tools via MCP ←</text>
+
+  <!-- RAG -->
+  <rect x="536" y="470" width="260" height="120" rx="10" class="grp"/>
+  <text x="552" y="494" class="h">Hybrid RAG</text>
+  <text x="552" y="516" class="s">## sections → chunks → embeddings</text>
+  <text x="552" y="532" class="s">Postgres full-text (tsv) + pgvector cosine</text>
+  <text x="552" y="548" class="s">→ RRF fusion → LLM reranker (0–10)</text>
+  <text x="552" y="564" class="s">low score → "not sure" + offer a human</text>
+
+  <!-- Data -->
+  <rect x="24" y="580" width="472" height="96" rx="10" class="grp"/>
+  <text x="40" y="604" class="h">PostgreSQL + pgvector</text>
+  <text x="40" y="626" class="s">customers · orders · shipments · help_articles · article_chunks</text>
+  <text x="40" y="642" class="s">conversations · messages · actions · tickets · feedback · memories · events</text>
+  <text x="40" y="658" class="s">LangGraph checkpoints (short-term memory)</text>
+  <path d="M395,540 L395,578" class="l"/>
+  <path d="M502,505 L534,520" class="l"/>
+  <path d="M536,575 L498,610" class="l"/>
+
+  <rect x="820" y="470" width="256" height="120" rx="10" class="grp"/>
+  <text x="836" y="494" class="h">Around it</text>
+  <text x="836" y="516" class="s">Redis: rate limits + re-index queue (worker)</text>
+  <text x="836" y="532" class="s">OpenAI: structured outputs, tool calling</text>
+  <text x="836" y="548" class="s">(offline rule-based model without a key)</text>
+  <text x="836" y="564" class="s">Langfuse tracing (optional)</text>
+  <text x="836" y="580" class="s">Evals in CI: safety 100% gate</text>
+
+  <rect x="536" y="610" width="540" height="66" rx="10" class="box"/>
+  <text x="552" y="634" class="t">Long-term memory</text>
+  <text x="552" y="652" class="s">facts like "prefers email updates" or "refund requested on #1077" load at the start</text>
+  <text x="552" y="668" class="s">of each chat; admins can see and delete them.</text>
+</svg>

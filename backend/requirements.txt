@@ -1,0 +1,21 @@
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.2
+pgvector>=0.3
+redis>=5.0
+pyjwt>=2.8
+bcrypt>=4.1
+python-dotenv>=1.0
+numpy>=1.26
+
+# Agents, tools, LLM
+langgraph>=1.0
+langgraph-checkpoint-sqlite>=2.0
+langgraph-checkpoint-postgres>=2.0
+mcp>=2.0
+openai>=1.60

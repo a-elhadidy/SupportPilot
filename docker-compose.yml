@@ -1,0 +1,73 @@
+# Full stack: web (Next.js), api (FastAPI + LangGraph), mcp-server (store-tools),
+# worker (re-index jobs), postgres (pgvector), redis.
+#
+#   cp .env.example .env        # optionally add OPENAI_API_KEY
+#   docker compose up --build   # http://localhost:3000
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: supportpilot
+      POSTGRES_PASSWORD: supportpilot
+      POSTGRES_DB: supportpilot
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supportpilot"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment: &backend-env
+      DATABASE_URL: postgresql+psycopg://supportpilot:supportpilot@postgres:5432/supportpilot
+      REDIS_URL: redis://redis:6379/0
+      TOOLS_TRANSPORT: mcp
+      MCP_URL: http://mcp-server:8765/mcp
+      CORS_ORIGINS: http://localhost:3000
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  mcp-server:
+    build: ./backend
+    env_file: .env
+    environment:
+      <<: *backend-env
+      MCP_ALLOWED_HOSTS: mcp-server:8765,localhost:8765,127.0.0.1:8765
+    # Starts after the API has migrated and seeded the database.
+    command: ["python", "-m", "mcp_server.server", "--host", "0.0.0.0", "--port", "8765"]
+    healthcheck: { disable: true }
+    ports: ["8765:8765"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    env_file: .env
+    environment: *backend-env
+    command: ["python", "-m", "app.worker"]
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8000
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-env-0123456789abcdef0123456789}
+      AUTH_TRUST_HOST: "true"
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
